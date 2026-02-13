@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QR Scan - demo</title>
+  <style>
+    body{font-family:Inter, system-ui, Arial; padding:24px;}
+    .card{max-width:420px;margin:24px auto;padding:18px;border-radius:12px;background:#fff;border:1px solid #eee;box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+    button{padding:10px 14px;border-radius:10px;background:#10b981;color:white;border:0;cursor:pointer;font-weight:700}
+    .muted{color:#64748b;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Symulacja skanera QR</h2>
+    <div id="info" class="muted">Ładuję token...</div>
+    <p style="margin-top:12px;"><button id="confirmBtn">Potwierdź logowanie</button></p>
+    <p class="muted">Po potwierdzeniu zostanie ustawiony lokalny znacznik w pamięci przeglądarki (demo). W prawdziwej aplikacji telefon wysłałby żądanie do serwera.</p>
+  </div>
+
+  <script>
+    function getParam(name){
+      const url = new URL(window.location.href);
+      return url.searchParams.get(name);
+    }
+    const token = getParam('token');
+    const info = document.getElementById('info');
+    const btn = document.getElementById('confirmBtn');
+    if(!token){
+      info.textContent = 'Brak tokenu w parametrze URL.';
+      btn.disabled = true;
+    } else {
+      info.textContent = 'Token: ' + token;
+    }
+
+    btn.addEventListener('click', () => {
+      if(!token) return;
+      // Try to call server endpoint first (if exists) - fallback to localStorage for demo
+      const api = '/api/qr-login';
+      fetch(api, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({token})
+      }).then(r => {
+        if(r.ok){
+          return r.text().then(() => {
+            info.textContent = 'Wysłano żądanie do serwera. Jeśli serwer zaakceptuje token, sesja zostanie zalogowana.';
+          });
+        }
+        throw new Error('no-server');
+      }).catch(() => {
+        try{
+          localStorage.setItem('qr_redeem_' + token, 'ok');
+          info.textContent = 'Zalogowano (lokalny demo). Możesz zamknąć to okno.';
+        }catch(e){
+          info.textContent = 'Nie udało się zapisać w localStorage. Spróbuj otworzyć okno w tej samej przeglądarce/urzadzeniu.';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

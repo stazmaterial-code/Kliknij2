@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel aktywności użytkownika</title>
+  <link rel="stylesheet" href="Projekt02.css"></link>
+  <script defer src="Projekt02.js"></script>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%">
+        <div>
+          <h1>Panel aktywności użytkownika</h1>
+          <p>Śledź swoją aktywność i zapisz się do newslettera — formularz pozwala zarejestrować podstawowe dane.</p>
+        </div>
+
+        <!-- Session panel: shows login state or prompt to log in -->
+        <div id="sessionPanel" style="text-align:right;min-width:180px;">
+          <div id="notLogged" class="small">Nie zalogowano.<br/><button id="openLoginBtn" class="btn" type="button" style="margin-top:6px;padding:8px 10px;font-weight:700">Zaloguj</button></div>
+          <div id="logged" style="display:none">
+            <div class="small">Zalogowany jako <span id="sessionUser">—</span></div>
+            <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;">
+              <button id="logoutBtn" class="btn btn-reset" type="button">Wyloguj</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section interactive" aria-labelledby="interactive-heading">
+      <div>
+        <div id="counter" class="counter">Liczba kliknięć: <span id="count">0</span></div>
+        <div class="muted" style="margin-top:8px; font-size:13px">Kliknij przycisk, aby zwiększyć licznik. Po przekroczeniu 10 kliknięć licznik zmieni kolor.</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:170px;">
+        <button id="clickBtn" class="btn btn-primary pulse" type="button" aria-pressed="false">Kliknij mnie</button>
+        <button id="resetBtn" class="btn btn-reset" type="button">Resetuj licznik</button>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="form-heading">
+      <h2 id="form-heading" style="margin:0 0 8px 0; font-size:16px;">Formularz rejestracyjny</h2>
+
+      <form id="regForm" novalidate>
+        <div>
+          <label for="login">Login</label>
+          <input id="login" name="login" type="text" required minlength="4" placeholder="min. 4 znaki" />
+        </div>
+
+        <div>
+          <label for="password">Hasło</label>
+          <input id="password" name="password" type="password" required minlength="6" placeholder="min. 6 znaków" />
+        </div>
+
+        <!-- Dodane pole potwierdzające hasło -->
+        <div>
+          <label for="passwordConfirm">Potwierdź hasło</label>
+          <input id="passwordConfirm" name="passwordConfirm" type="password" required minlength="6" placeholder="Wpisz ponownie hasło" />
+        </div>
+
+        <!-- Checkbox do odkrywania haseł; domyślnie zablokowany, aktywuje się po wpisaniu haseł -->
+        <div style="margin:8px 0;">
+          <input id="showPasswords" type="checkbox" disabled />
+          <label for="showPasswords" style="margin:0;font-size:14px;">Pokaż hasła</label>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="age">Wiek</label>
+            <input id="age" name="age" type="number" required min="18" max="99" placeholder="18–99" />
+          </div>
+          <div class="col" style="display:flex;align-items:end;">
+            <div class="checkbox" style="margin-bottom:8px;">
+              <input id="terms" name="terms" type="checkbox" required />
+              <label for="terms" style="margin:0;font-size:14px;">Akceptuję regulamin</label>
+            </div>
+          </div>
+        </div>
+
+        <button id="registerBtn" class="btn btn-register" type="submit">Zarejestruj</button>
+      </form>
+
+      <div id="message" class="message" style="display:none" aria-live="polite"></div>
+    </section>
+
+    <!-- Account statistics -->
+    <section class="section" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" style="margin:0 0 8px 0; font-size:16px;">Statystyki konta</h2>
+      <div id="accountStats" class="small muted">Nie zalogowano. Zaloguj się, aby zobaczyć statystyki.</div>
+    </section>
+
+    <!-- Simple login form -->
+    <section class="section" aria-labelledby="login-heading" id="loginSection" style="display:none;">
+      <h2 id="login-heading" style="margin:0 0 8px 0; font-size:16px;">Logowanie</h2>
+      <form id="loginForm" novalidate>
+        <div>
+          <label for="loginUser">Login</label>
+          <input id="loginUser" name="loginUser" type="text" required minlength="4" placeholder="Twój login" />
+        </div>
+        <div>
+          <label for="loginPassword">Hasło</label>
+          <input id="loginPassword" name="loginPassword" type="password" required minlength="6" placeholder="Twoje hasło" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="loginBtn" class="btn btn-primary" type="submit">Zaloguj</button>
+          <button id="cancelLoginBtn" class="btn btn-reset" type="button">Anuluj</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section" aria-labelledby="qr-heading" id="qrSection">
+      <h2 id="qr-heading" style="margin:0 0 8px 0; font-size:16px;">Logowanie przez kod QR</h2>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+        <div class="qr-box" style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <img id="qrImage" alt="Kod QR do zalogowania" class="qr-img" src="" style="width:180px;height:180px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.8));display:none;" />
+          <div id="qrCodeText" class="small" style="font-weight:700;">—</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:220px;">
+          <button id="generateQrBtn" class="btn btn-primary" type="button">Generuj kod QR</button>
+          <button id="copyCodeBtn" class="btn" type="button">Kopiuj kod</button>
+          <button id="simulateScanBtn" class="btn btn-reset" type="button">Symuluj skan na telefonie</button>
+          <div class="muted" style="margin-top:6px;">Uwaga: aby login zadziałał między urządzeniami potrzebny jest serwer/synch. Ten mechanizm pokazowy symuluje wymianę tokenu (lokalnie).</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('regForm');
+      const pwd = document.getElementById('password');
+      const pwdConfirm = document.getElementById('passwordConfirm');
+      const show = document.getElementById('showPasswords');
+      const msg = document.getElementById('message');
+
+      function updateShowControl() {
+        // Włącz checkbox tylko jeśli oba pola zawierają coś (można dostosować)
+        const enable = pwd.value.length > 0 && pwdConfirm.value.length > 0;
+        show.disabled = !enable;
+        if (!enable) {
+          show.checked = false;
+          setPasswordVisibility(false);
+        }
+      }
+
+      function setPasswordVisibility(visible) {
+        const type = visible ? 'text' : 'password';
+        pwd.type = type;
+        pwdConfirm.type = type;
+      }
+
+      pwd.addEventListener('input', updateShowControl);
+      pwdConfirm.addEventListener('input', updateShowControl);
+
+      show.addEventListener('change', function () {
+        setPasswordVisibility(show.checked);
+      });
+
+      form.addEventListener('submit', function (e) {
+        msg.style.display = 'none';
+        // prosty check: czy hasła się zgadzają
+        if (pwd.value !== pwdConfirm.value) {
+          e.preventDefault();
+          msg.textContent = 'Hasła nie są takie same. Proszę sprawdzić.';
+          msg.style.display = 'block';
+          msg.style.color = 'red';
+          pwdConfirm.focus();
+          return;
+        }
+        // jeśli chcesz pokazać komunikat sukcesu zamiast wysyłać formę:
+        // e.preventDefault();
+        // msg.textContent = 'Rejestracja przebiegła pomyślnie.';
+        // msg.style.display = 'block';
+        // msg.style.color = 'green';
+      });
+    })();
+  </script>
+</body>
+</html>
